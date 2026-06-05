@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>خزينتي</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',sans-serif;background:#faf9f6;direction:rtl;color:#1a1a18}
+/* Tab system - JS controlled */
+.tab-content{display:none;padding:14px}
+.tab-content.active{display:block}
+.tabs label{flex:1;padding:11px 2px 9px;font-size:10px;cursor:pointer;color:#aaa;border-bottom:2.5px solid transparent;font-weight:400;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.tabs label.active{color:#1a1a18;border-bottom-color:#1a1a18;font-weight:700}
+/* Layout */
+.hdr{background:#1a1a18;padding:18px 16px 14px;border-radius:0 0 18px 18px}
+.tabs{display:flex;background:#fff;border-bottom:1px solid #ece8e2;position:sticky;top:0;z-index:10;padding-bottom:0}
+.tabs label{flex:1;padding:11px 2px 9px;font-size:10px;cursor:pointer;color:#aaa;border-bottom:2.5px solid transparent;font-weight:400;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.ico{font-size:15px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.g2{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.g2 .kpi{flex:1;min-width:calc(50% - 5px);background:#fff;border:1px solid #ece8e2;border-radius:14px;padding:14px 16px}
+.card{background:#fff;border:1px solid #ece8e2;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.iS{width:100%;padding:9px 11px;font-size:14px;border:1px solid #dedad4;border-radius:9px;background:#faf9f6;color:#1a1a18;outline:none;margin-bottom:8px}
+.pBtn{padding:9px 18px;font-size:14px;font-weight:700;border:none;border-radius:10px;cursor:pointer;background:#1a1a18;color:#fff}
+.gBtn{padding:7px 13px;font-size:13px;border:1px solid #dedad4;border-radius:9px;cursor:pointer;background:none;color:#555}
+.lbl{display:block;font-size:11px;color:#888;margin:6px 0 3px}
+.g3{display:flex;gap:6px;margin-top:10px}
+.mn{flex:1;background:#f7f4f0;border-radius:8px;padding:8px 4px;text-align:center}
+.mn .t{font-size:10px;color:#aaa;margin-bottom:2px}
+.mn .v{font-size:13px;font-weight:700}
+.bb{background:#ede9e3;border-radius:8px;overflow:hidden;height:10px}
+.bf{height:100%;border-radius:8px;background:#1D9E75}
+.empty{text-align:center;color:#ccc;padding:40px 0;font-size:14px}
+/* modal */
+.modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center}
+.modal.open{display:flex}
+.mbox{background:#fff;border-radius:18px;padding:22px;width:92%;max-width:440px;max-height:88vh;overflow-y:auto}
+.close-btn{text-decoration:none;color:#555;font-size:16px;padding:4px 10px;border:1px solid #dedad4;border-radius:9px}
+.dot{width:26px;height:26px;border-radius:50%;cursor:pointer;display:inline-block;margin:2px;border:2px solid transparent}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{padding:8px 4px;color:#888;font-weight:600;text-align:center;border-bottom:1px solid #ece8e2;background:#f7f4f0;white-space:nowrap}
+td{padding:7px 4px;text-align:center;border-bottom:1px solid #f0ede8}
+.flash{font-size:10px;color:#1D9E75;opacity:0;transition:opacity .5s}
+</style>
+</head>
+<body>
+
+
+
+<div style="max-width:660px;margin:0 auto;min-height:100vh;padding-bottom:70px">
+
+<!-- Header -->
+<div class="hdr">
+  <div class="row">
+    <div>
+      <div style="font-size:11px;color:#555;margin-bottom:2px">خزينتي المالية</div>
+      <div id="hT" style="font-size:21px;font-weight:800;color:#fff">صندوقي المالي 💰</div>
+      <div id="hI" style="font-size:12px;color:#888;margin-top:3px"></div>
+    </div>
+    <div style="text-align:left">
+      <span id="hF" class="flash">✓ محفوظ</span>
+      <br/>
+      <button onclick="openModal('bk')" style="font-size:11px;padding:6px 11px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(255,255,255,.08);color:#ccc;cursor:pointer;font-family:inherit;margin-top:4px">💾 احتياطي</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+<!-- Tabs -->
+<div class="tabs" id="tabBar">
+  <label onclick="switchTab(1)" id="lbl1" class="active"><span class="ico">📊</span>نظرة عامة</label>
+  <label onclick="switchTab(2)" id="lbl2"><span class="ico">🎯</span>الأهداف</label>
+  <label onclick="switchTab(3)" id="lbl3"><span class="ico">📋</span>الالتزامات</label>
+  <label onclick="switchTab(4)" id="lbl4"><span class="ico">📅</span>الجدول</label>
+  <label onclick="switchTab(5)" id="lbl5"><span class="ico">👤</span>ملفي</label>
+</div>
+
+<!-- Tab 1: Overview -->
+<div class="tab-content active" id="c1">
+  <div id="ov-kpi" class="g2"></div>
+  <div id="ov-flow" class="card" style="display:none"></div>
+  <div id="ov-goals" class="card" style="display:none"></div>
+  <div id="ov-hint" style="text-align:center;color:#bbb;font-size:13px;padding:16px">ابدأ من تبويب "ملفي" — أدخل راتبك</div>
+</div>
+
+<!-- Tab 2: Goals -->
+<div class="tab-content" id="c2">
+  <div class="row" style="margin-bottom:14px">
+    <span id="gl-count" style="font-size:13px;color:#888">0 هدف</span>
+    <button class="pBtn" onclick="opG()">+ هدف جديد</button>
+  </div>
+  <div id="gl-list"><div class="empty"><div style="font-size:44px;margin-bottom:10px">🎯</div>لا توجد أهداف بعد</div></div>
+</div>
+
+<!-- Tab 3: Commits -->
+<div class="tab-content" id="c3">
+  <div class="row" style="margin-bottom:14px">
+    <span id="cm-tot" style="font-size:13px;color:#888">إجمالي: 0 ر.س/شهر</span>
+    <button class="pBtn" onclick="opC()">+ التزام</button>
+  </div>
+  <div id="cm-list"><div class="empty"><div style="font-size:44px;margin-bottom:10px">📋</div>لا توجد التزامات بعد</div></div>
+</div>
+
+<!-- Tab 4: Timeline -->
+<div class="tab-content" id="c4">
+  <div id="tl-wrap"></div>
+</div>
+
+<!-- Tab 5: Profile -->
+<div class="tab-content" id="c5">
+  <div class="card" style="border-top:3px solid #185FA5;margin-bottom:12px">
+    <div style="font-size:13px;font-weight:600;margin-bottom:12px;color:#555">مصادر الدخل</div>
+    <label class="lbl" style="margin-top:0">الراتب الشهري (ر.س)</label>
+    <input class="iS" id="pI" type="number" placeholder="0" oninput="upPT()"/>
+    <label class="lbl">دخل إضافي شهري (ر.س)</label>
+    <input class="iS" id="pO" type="number" placeholder="0" oninput="upPT()"/>
+    <div id="pTot" style="display:none;background:#f0f9f5;border-radius:8px;padding:10px;font-size:13px;color:#1D9E75;font-weight:700;margin-top:4px"></div>
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <div style="font-size:13px;font-weight:600;margin-bottom:12px;color:#555">معلومات شخصية</div>
+    <label class="lbl" style="margin-top:0">الاسم</label>
+    <input class="iS" id="pN" placeholder="اسمك"/>
+  </div>
+  <button class="pBtn" id="pSB" onclick="svPr()" style="width:100%;padding:11px;background:#1D9E75">حفظ الملف الشخصي</button>
+</div>
+</div><!-- end wrap -->
+
+</div>
+
+<!-- Goal Modal -->
+<div id="gm" class="modal">
+<div class="mbox">
+  <div class="row" style="margin-bottom:14px">
+    <b id="gmT" style="font-size:16px">هدف جديد</b>
+    <button class="close-btn" onclick="closeModal()">✕</button>
+  </div>
+  <label class="lbl" style="margin-top:0">اسم الهدف</label>
+  <input class="iS" id="gN" placeholder="مثل: سيارة، إجازة، طوارئ"/>
+  <div style="display:flex;gap:8px">
+    <div style="flex:1"><label class="lbl" style="margin-top:0">المستهدف (ر.س)</label><input class="iS" id="gTg" type="number" placeholder="0" oninput="calcG()"/></div>
+    <div style="flex:1"><label class="lbl" style="margin-top:0">الحالي (ر.س)</label><input class="iS" id="gSv" type="number" placeholder="0" oninput="calcG()"/></div>
+  </div>
+  <label class="lbl">من</label>
+  <div style="display:flex;gap:6px;margin-bottom:8px">
+    <select class="iS" id="gSm" style="margin:0;flex:1" onchange="calcG()"></select>
+    <select class="iS" id="gSy" style="margin:0;width:90px" onchange="calcG()"></select>
+  </div>
+  <label class="lbl">إلى</label>
+  <div style="display:flex;gap:6px;margin-bottom:8px">
+    <select class="iS" id="gEm" style="margin:0;flex:1" onchange="calcG()"></select>
+    <select class="iS" id="gEy" style="margin:0;width:90px" onchange="calcG()"></select>
+  </div>
+  <label class="lbl">اللون</label>
+  <div id="gCl" style="margin-bottom:8px"></div>
+  <div id="gCa" style="display:none;background:#f0f9f5;border:1px solid #c8efd9;border-radius:10px;padding:12px;margin-bottom:10px;font-size:13px;color:#555"></div>
+  <input type="hidden" id="gId"/><input type="hidden" id="gCo" value="#1D9E75"/>
+  <div style="display:flex;gap:8px;margin-top:4px">
+    <button class="pBtn" onclick="svGoal()">حفظ</button>
+    <button class="gBtn" onclick="closeModal()">إلغاء</button>
+  </div>
+</div>
+</div>
+
+<!-- Commit Modal -->
+<div id="xm" class="modal">
+<div class="mbox">
+  <div class="row" style="margin-bottom:14px">
+    <b id="xmT" style="font-size:16px">التزام جديد</b>
+    <button class="close-btn" onclick="closeModal()">✕</button>
+  </div>
+  <label class="lbl" style="margin-top:0">الاسم</label>
+  <input class="iS" id="xN" placeholder="مثل: إيجار، قرض"/>
+  <div style="display:flex;gap:8px">
+    <div style="flex:1"><label class="lbl" style="margin-top:0">المبلغ الشهري</label><input class="iS" id="xA" type="number" placeholder="0"/></div>
+    <div style="flex:1"><label class="lbl" style="margin-top:0">التصنيف</label>
+      <select class="iS" id="xC"><option>إيجار</option><option>قرض</option><option>اشتراك</option><option>فاتورة</option><option>تأمين</option><option>أخرى</option></select>
+    </div>
+  </div>
+  <label class="lbl">من</label>
+  <div style="display:flex;gap:6px;margin-bottom:8px">
+    <select class="iS" id="xSm" style="margin:0;flex:1"></select>
+    <select class="iS" id="xSy" style="margin:0;width:90px"></select>
+  </div>
+  <label class="lbl">إلى</label>
+  <div style="display:flex;gap:6px;margin-bottom:8px">
+    <select class="iS" id="xEm" style="margin:0;flex:1"></select>
+    <select class="iS" id="xEy" style="margin:0;width:90px"></select>
+  </div>
+  <input type="hidden" id="xId"/>
+  <div style="display:flex;gap:8px;margin-top:14px">
+    <button class="pBtn" onclick="svCom()">حفظ</button>
+    <button class="gBtn" onclick="closeModal()">إلغاء</button>
+  </div>
+</div>
+</div>
+
+<!-- Backup Modal -->
+<div id="bk" class="modal">
+<div class="mbox">
+  <div class="row" style="margin-bottom:14px">
+    <b style="font-size:16px">💾 النسخ الاحتياطي</b>
+    <button class="close-btn" onclick="closeModal()">✕</button>
+  </div>
+  <div style="background:#f7f4f0;border-radius:12px;padding:14px;margin-bottom:12px">
+    <b style="font-size:13px;color:#555;display:block;margin-bottom:6px">🔗 احفظ الرابط</b>
+    <div style="font-size:11px;color:#888;margin-bottom:8px">الرابط يحتوي على كل بياناتك — احفظه في Notes وافتحه أي وقت</div>
+    <button id="cpL" class="pBtn" onclick="doCpLink()" style="width:100%;margin-bottom:8px;background:#185FA5">🔗 نسخ الرابط</button>
+    <input id="lnkT" style="width:100%;padding:7px 10px;font-size:10px;direction:ltr;background:#faf9f6;border:1px solid #dedad4;border-radius:8px;color:#aaa;outline:none" readonly onclick="this.select()"/>
+    <div style="margin-top:10px;border-top:1px solid #dedad4;padding-top:10px">
+    <b style="font-size:12px;color:#555;display:block;margin-bottom:6px">📋 أو نسخ البيانات (JSON)</b>
+    <button id="cpB" class="pBtn" onclick="doCp()" style="width:100%;margin-bottom:6px;font-size:12px">📋 نسخ البيانات</button>
+    <textarea id="exT" style="width:100%;height:40px;resize:none;font-size:10px;direction:ltr;background:#faf9f6;border:1px solid #dedad4;border-radius:8px;padding:6px;color:#aaa;outline:none" readonly onclick="this.select()"></textarea>
+    </div>
+  </div>
+  <div style="background:#f0f9f5;border:1px solid #c8efd9;border-radius:12px;padding:14px">
+    <b style="font-size:13px;color:#1D9E75;display:block;margin-bottom:8px">⬆️ استيراد</b>
+    <textarea id="imT" style="width:100%;height:65px;resize:none;font-size:11px;direction:ltr;background:#faf9f6;border:1px solid #dedad4;border-radius:8px;padding:8px;color:#1a1a18;outline:none" placeholder="الصق البيانات هنا..."></textarea>
+    <div id="imE" style="font-size:12px;color:#A32D2D;margin-top:4px"></div>
+    <button class="pBtn" onclick="doIm()" style="width:100%;margin-top:8px;background:#1D9E75">استيراد</button>
+  </div>
+</div>
+</div>
+
+<script>
+var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+var GC=["#1D9E75","#185FA5","#BA7517","#A32D2D","#533AB7","#0891B2","#D97706","#993556"];
+var CC={"إيجار":"#A32D2D","قرض":"#533AB7","اشتراك":"#185FA5","فاتورة":"#BA7517","تأمين":"#1D9E75","أخرى":"#888"};
+var NOW=new Date(),CY=NOW.getFullYear(),CM=NOW.getMonth();
+var YRS=[];for(var _i=0;_i<15;_i++)YRS.push(CY+_i);
+var SK="khazinati-v3";
+var D={goals:[],commits:[],profile:{income:0,otherIncome:0,name:""}};
+
+function fmt(n){
+  if(!n&&n!==0)return"0";
+  var x=Math.round(Number(n)||0),neg=x<0,s=String(neg?-x:x),r="";
+  for(var i=0;i<s.length;i++){if(i>0&&(s.length-i)%3===0)r+=",";r+=s[i];}
+  return(neg?"-":"")+r;
+}
+function pct(c,t){if(!t)return 0;var p=Math.round(c/t*100);return p<0?0:p>100?100:p;}
+function mb(sy,sm,ey,em){var v=(ey-sy)*12+(em-sm)+1;return v<1?1:v;}
+function bar(c,t,col){
+  var p=pct(c,t),bg=p>=100?"#1D9E75":(col||"#1D9E75"),w=p>100?100:p;
+  return '<div class="bb"><div class="bf" style="width:'+w+'%;background:'+bg+'"></div></div>';
+}
+function $$(id){return document.getElementById(id);}
+function fillS(mId,yId,m,y){
+  var ms=$$(mId),ys=$$(yId);if(!ms||!ys)return;
+  var mh="",yh="";
+  for(var i=0;i<12;i++)mh+='<option value="'+i+'"'+(i==m?' selected':'')+'>'+MN[i]+'</option>';
+  for(var j=0;j<YRS.length;j++)yh+='<option value="'+YRS[j]+'"'+(YRS[j]==y?' selected':'')+'>'+YRS[j]+'</option>';
+  ms.innerHTML=mh;ys.innerHTML=yh;
+}
+function svFlash(){var el=$$("hF");if(el){el.style.opacity=1;setTimeout(function(){el.style.opacity=0;},1200);}}
+
+// Storage: localStorage + URL hash auto-save
+function sv(){
+  var s=JSON.stringify(D);
+  // 1. localStorage
+  try{localStorage.setItem(SK,s);}catch(e){}
+  try{sessionStorage.setItem(SK,s);}catch(e){}
+  // 2. Save to URL hash (Base64) so link always carries data
+  try{
+    var b64=btoa(unescape(encodeURIComponent(s)));
+    history.replaceState(null,null,"#d="+b64);
+  }catch(e){}
+  svFlash();
+}
+function ld(){
+  var r=null;
+  // 1. Try URL hash first (most up-to-date)
+  try{
+    var h=window.location.hash;
+    if(h&&h.indexOf("#d=")===0){
+      var b64=h.slice(3);
+      r=decodeURIComponent(escape(atob(b64)));
+    }
+  }catch(e){}
+  // 2. Fallback to localStorage
+  if(!r){try{r=localStorage.getItem(SK);}catch(e){}}
+  if(!r){try{r=sessionStorage.getItem(SK);}catch(e){}}
+  try{if(r){var p=JSON.parse(r);if(p&&typeof p==="object")D=p;}}catch(e){}
+}
+
+function inc(){return(D.profile.income||0)+(D.profile.otherIncome||0);}
+
+// ── OVERVIEW ─────────────────────────────────────────────────
+function drawOv(){
+  var i=inc(),totC=0;
+  for(var j=0;j<D.commits.length;j++)totC+=(D.commits[j].amount||0);
+  var avail=i-totC,totN=0;
+  var active=[];
+  for(var j=0;j<D.goals.length;j++){if((D.goals[j].saved||0)<D.goals[j].target)active.push(D.goals[j]);}
+  for(var j=0;j<active.length;j++){
+    var g=active[j],rem=g.target-(g.saved||0);
+    var mon=mb(g.startYear||CY,g.startMonth!=null?g.startMonth:CM,g.endYear,g.endMonth);
+    totN+=Math.ceil(rem/mon);
+  }
+  var after=avail-totN;
+  var kd=$$("ov-kpi"),fl=$$("ov-flow"),go=$$("ov-goals"),ht=$$("ov-hint");
+  if(!kd)return;
+
+  var kpis=[
+    ["الدخل الشهري",fmt(i)+" ر.س","#1D9E75","💰"],
+    ["الالتزامات",fmt(totC)+" ر.س","#A32D2D","📋"],
+    ["المتاح للتوفير",fmt(avail)+" ر.س","#185FA5","🏦"],
+    ["مطلوب للأهداف",fmt(totN)+" ر.س","#BA7517","🎯"]
+  ];
+  var kh="";
+  for(var j=0;j<kpis.length;j++){
+    kh+='<div class="kpi" style="border-top:3px solid '+kpis[j][2]+'">';
+    kh+='<div style="font-size:20px;margin-bottom:4px">'+kpis[j][3]+'</div>';
+    kh+='<div style="font-size:11px;color:#999">'+kpis[j][0]+'</div>';
+    kh+='<div style="font-size:16px;font-weight:700;color:'+kpis[j][2]+';margin-top:2px">'+kpis[j][1]+'</div></div>';
+  }
+  kd.innerHTML=kh;
+
+  if(fl){
+    var fls=[["الدخل",i,"#1D9E75"],["الالتزامات",-totC,"#A32D2D"],["احتياج الأهداف",-totN,"#BA7517"],["المتبقي الحر",after,after>=0?"#185FA5":"#A32D2D"]];
+    var fh='<div style="font-size:13px;font-weight:600;margin-bottom:12px;color:#555">تدفق المال الشهري</div>';
+    for(var j=0;j<fls.length;j++){
+      var sign=fls[j][1]<0?"-":(fls[j][1]>0&&fls[j][0]!=="الدخل"?"+":"");
+      fh+='<div class="row" style="padding:7px 0;border-bottom:1px solid #f0ede8">';
+      fh+='<span style="font-size:13px;color:#555">'+fls[j][0]+'</span>';
+      fh+='<span style="font-size:14px;font-weight:700;color:'+fls[j][2]+'">'+sign+fmt(Math.abs(fls[j][1]))+' ر.س</span></div>';
+    }
+    fl.innerHTML=fh;fl.style.display="block";
+  }
+
+  if(go&&active.length){
+    var gh='<div style="font-size:13px;font-weight:600;margin-bottom:12px;color:#555">تقدم الأهداف</div>';
+    for(var j=0;j<active.length;j++){
+      var g=active[j],sv2=g.saved||0,rem=g.target-sv2;
+      var mon=mb(g.startYear||CY,g.startMonth!=null?g.startMonth:CM,g.endYear,g.endMonth);
+      gh+='<div style="margin-bottom:14px"><div class="row" style="margin-bottom:4px">';
+      gh+='<span style="font-size:13px;font-weight:600">'+g.name+'</span>';
+      gh+='<span style="font-size:12px;color:'+g.color+';font-weight:700">'+pct(sv2,g.target)+'%</span></div>';
+      gh+=bar(sv2,g.target,g.color);
+      gh+='<div class="row" style="margin-top:4px;font-size:11px;color:#aaa">';
+      gh+='<span>'+fmt(sv2)+' من '+fmt(g.target)+' ر.س</span>';
+      gh+='<span>'+fmt(Math.ceil(rem/mon))+' ر.س/شهر</span></div></div>';
+    }
+    go.innerHTML=gh;go.style.display="block";
+  }
+  if(ht)ht.style.display=i?"none":"block";
+}
+
+// ── GOALS ────────────────────────────────────────────────────
+function drawGl(){
+  var gc=$$("gl-count"),gl=$$("gl-list");
+  if(!gc||!gl)return;
+  gc.innerHTML=D.goals.length+" هدف";
+  if(!D.goals.length){gl.innerHTML='<div class="empty"><div style="font-size:44px;margin-bottom:10px">🎯</div>لا توجد أهداف بعد</div>';return;}
+  var i2=inc(),h="";
+  for(var j=0;j<D.goals.length;j++){
+    var g=D.goals[j],sv2=g.saved||0,rem=Math.max(0,g.target-sv2);
+    var sm=g.startMonth!=null?g.startMonth:CM,sy=g.startYear||CY;
+    var mon=mb(sy,sm,g.endYear,g.endMonth),mth=rem>0?Math.ceil(rem/mon):0;
+    var pp=pct(sv2,g.target),pi=i2?Math.round(mth/i2*100):0;
+    h+='<div class="card" style="border-right:4px solid '+g.color+'">';
+    h+='<div class="row" style="margin-bottom:8px;align-items:flex-start">';
+    h+='<div><div style="font-weight:700;font-size:15px">'+g.name+'</div>';
+    h+='<div style="font-size:11px;color:#aaa;margin-top:2px">'+MN[sm]+' '+sy+' — '+MN[g.endMonth]+' '+g.endYear+' ('+mon+' شهر)</div></div>';
+    h+='<div style="display:flex;gap:6px">';
+    h+='<button class="gBtn" style="padding:3px 8px" onclick="opG('+j+')">✏️</button>';
+    h+='<button class="gBtn" style="padding:3px 8px" onclick="dlG('+j+')">🗑️</button></div></div>';
+    h+='<div class="row" style="font-size:13px;margin-bottom:5px">';
+    h+='<span style="color:'+g.color+';font-weight:700">'+fmt(sv2)+' ر.س</span>';
+    h+='<span style="color:#aaa">من '+fmt(g.target)+' ر.س</span></div>';
+    h+=bar(sv2,g.target,g.color);
+    h+='<div class="g3">';
+    h+='<div class="mn"><div class="t">المتبقي</div><div class="v" style="color:#555">'+fmt(rem)+'</div></div>';
+    h+='<div class="mn"><div class="t">شهري</div><div class="v" style="color:'+(rem>0?g.color:'#1D9E75')+'">'+fmt(mth)+'</div></div>';
+    h+='<div class="mn"><div class="t">من الدخل</div><div class="v" style="color:#888">'+(rem>0?pi+'%':'✅')+'</div></div></div>';
+    if(rem>0){
+      h+='<div style="display:flex;gap:6px;margin-top:10px">';
+      h+='<input class="iS" type="number" id="ai'+j+'" placeholder="أضف مبلغ..." style="flex:1;padding:7px 10px;margin:0"/>';
+      h+='<button class="pBtn" style="background:'+g.color+'" onclick="adSv('+j+')">+ أضف</button></div>';
+    }
+    h+='</div>';
+  }
+  gl.innerHTML=h;
+}
+
+function opG(idx){
+  var ie=idx!==undefined,g=ie?D.goals[idx]:null;
+  $$("gmT").innerHTML=ie?"تعديل الهدف":"هدف مالي جديد";
+  $$("gId").value=ie?idx:"";
+  $$("gN").value=ie?g.name:"";
+  $$("gTg").value=ie?g.target:"";
+  $$("gSv").value=ie?(g.saved||0):"";
+  var sc=ie?g.color:"#1D9E75";$$("gCo").value=sc;
+  fillS("gSm","gSy",ie?(g.startMonth!=null?g.startMonth:CM):CM,ie?(g.startYear||CY):CY);
+  fillS("gEm","gEy",ie?g.endMonth:CM,ie?g.endYear:CY+1);
+  var cd=$$("gCl");cd.innerHTML="";
+  for(var i=0;i<GC.length;i++){
+    var d=document.createElement("div");
+    d.className="dot";d.style.background=GC[i];
+    if(GC[i]===sc)d.style.borderColor="#1a1a18";
+    d.setAttribute("data-c",GC[i]);
+    d.onclick=function(){
+      var dots=document.querySelectorAll(".dot");
+      for(var k=0;k<dots.length;k++)dots[k].style.borderColor="transparent";
+      this.style.borderColor="#1a1a18";$$("gCo").value=this.getAttribute("data-c");
+    };
+    cd.appendChild(d);
+  }
+  calcG();
+  openModal("gm");
+}
+
+function calcG(){
+  var t=parseFloat($$("gTg").value)||0,s=parseFloat($$("gSv").value)||0;
+  var ca=$$("gCa");if(!ca)return;
+  if(!t){ca.style.display="none";return;}
+  var sm=parseInt($$("gSm").value)||0,sy=parseInt($$("gSy").value)||CY;
+  var em=parseInt($$("gEm").value)||0,ey=parseInt($$("gEy").value)||CY;
+  var mon=mb(sy,sm,ey,em),rem=t-s,mth=rem>0?Math.ceil(rem/mon):0;
+  var i2=inc();
+  var h='<div style="font-size:12px;font-weight:600;color:#1D9E75;margin-bottom:5px">الحساب التلقائي</div>';
+  h+='<div>المتبقي: <strong>'+fmt(rem)+' ر.س</strong></div>';
+  h+='<div>عدد الأشهر: <strong>'+mon+' شهر</strong></div>';
+  h+='<div>مطلوب شهرياً: <strong style="color:#1D9E75">'+fmt(mth)+' ر.س</strong></div>';
+  if(i2)h+='<div>نسبة من دخلك: <strong>'+Math.round(mth/i2*100)+'%</strong></div>';
+  ca.innerHTML=h;ca.style.display="block";
+}
+
+function svGoal(){
+  var nm=$$("gN").value.trim(),tg=parseFloat($$("gTg").value);
+  if(!nm||!tg)return;
+  var e={name:nm,target:tg,saved:parseFloat($$("gSv").value)||0,color:$$("gCo").value,
+    startMonth:parseInt($$("gSm").value),startYear:parseInt($$("gSy").value),
+    endMonth:parseInt($$("gEm").value),endYear:parseInt($$("gEy").value)};
+  var id=$$("gId").value;
+  if(id!=="")D.goals[parseInt(id)]=e;else D.goals.push(e);
+  sv();closeModal();drawGl();drawOv();
+}
+function dlG(i){if(confirm("حذف الهدف؟")){D.goals.splice(i,1);sv();drawGl();drawOv();}}
+function adSv(i){
+  var el=$$("ai"+i),amt=parseFloat(el.value);
+  if(!amt||amt<=0)return;
+  D.goals[i].saved=(D.goals[i].saved||0)+amt;
+  sv();drawGl();drawOv();
+}
+
+// ── COMMITS ──────────────────────────────────────────────────
+function drawCm(){
+  var tot=0;
+  for(var j=0;j<D.commits.length;j++)tot+=(D.commits[j].amount||0);
+  var ct=$$("cm-tot"),cl=$$("cm-list");
+  if(ct)ct.innerHTML='إجمالي: <strong style="color:#A32D2D">'+fmt(tot)+' ر.س/شهر</strong>';
+  if(!cl)return;
+  if(!D.commits.length){cl.innerHTML='<div class="empty"><div style="font-size:44px;margin-bottom:10px">📋</div>لا توجد التزامات بعد</div>';return;}
+  var h="";
+  for(var j=0;j<D.commits.length;j++){
+    var c=D.commits[j],col=CC[c.cat]||"#888",mon=mb(c.startYear,c.startMonth,c.endYear,c.endMonth);
+    h+='<div class="card" style="border-right:4px solid '+col+'">';
+    h+='<div class="row" style="align-items:flex-start"><div style="flex:1">';
+    h+='<div style="display:flex;gap:8px;align-items:center;margin-bottom:4px">';
+    h+='<span style="font-weight:700;font-size:14px">'+c.name+'</span>';
+    h+='<span style="font-size:10px;padding:2px 8px;border-radius:10px;background:'+col+'22;color:'+col+'">'+c.cat+'</span></div>';
+    h+='<div style="font-size:13px;color:#A32D2D;font-weight:700;margin-bottom:8px">'+fmt(c.amount)+' ر.س/شهر</div>';
+    h+='<div class="g3">';
+    h+='<div class="mn"><div class="t">من</div><div class="v" style="font-size:11px">'+MN[c.startMonth].slice(0,3)+' '+c.startYear+'</div></div>';
+    h+='<div class="mn"><div class="t">إلى</div><div class="v" style="font-size:11px">'+MN[c.endMonth].slice(0,3)+' '+c.endYear+'</div></div>';
+    h+='<div class="mn"><div class="t">الإجمالي</div><div class="v" style="font-size:11px">'+fmt(c.amount*mon)+'</div></div></div></div>';
+    h+='<div style="display:flex;flex-direction:column;gap:4px;margin-right:8px">';
+    h+='<button class="gBtn" style="padding:3px 7px" onclick="opC('+j+')">✏️</button>';
+    h+='<button class="gBtn" style="padding:3px 7px" onclick="dlC('+j+')">🗑️</button></div></div></div>';
+  }
+  cl.innerHTML=h;
+}
+function opC(idx){
+  var ie=idx!==undefined,c=ie?D.commits[idx]:null;
+  $$("xmT").innerHTML=ie?"تعديل الالتزام":"التزام جديد";
+  $$("xId").value=ie?idx:"";
+  $$("xN").value=ie?c.name:"";
+  $$("xA").value=ie?c.amount:"";
+  $$("xC").value=ie?c.cat:"إيجار";
+  fillS("xSm","xSy",ie?c.startMonth:CM,ie?c.startYear:CY);
+  fillS("xEm","xEy",ie?c.endMonth:(CM<6?CM+6:CM),ie?c.endYear:(CM>=6?CY+1:CY));
+  openModal("xm");
+}
+function svCom(){
+  var nm=$$("xN").value.trim(),am=parseFloat($$("xA").value);
+  if(!nm||!am)return;
+  var e={name:nm,amount:am,cat:$$("xC").value,
+    startMonth:parseInt($$("xSm").value),startYear:parseInt($$("xSy").value),
+    endMonth:parseInt($$("xEm").value),endYear:parseInt($$("xEy").value)};
+  var id=$$("xId").value;
+  if(id!=="")D.commits[parseInt(id)]=e;else D.commits.push(e);
+  sv();closeModal();drawCm();drawOv();
+}
+function dlC(i){if(confirm("حذف الالتزام؟")){D.commits.splice(i,1);sv();drawCm();drawOv();}}
+
+// ── TIMELINE ─────────────────────────────────────────────────
+var TY=CY;
+function drawTl(){
+  var i2=inc(),tw=$$("tl-wrap");if(!tw)return;
+  var h='<div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap">';
+  for(var j=0;j<YRS.length;j++){
+    var y=YRS[j],a=y===TY;
+    h+='<button onclick="sTY('+y+')" style="padding:5px 12px;font-size:12px;border-radius:9px;cursor:pointer;font-family:inherit;border:'+(a?'none':'1px solid #dedad4')+';background:'+(a?'#1a1a18':'none')+';color:'+(a?'#fff':'#555')+'">'+y+'</button>';
+  }
+  h+='</div><div style="overflow-x:auto"><table><thead><tr>';
+  h+='<th style="text-align:right;padding-right:8px;min-width:55px">الشهر</th><th>الدخل</th><th>الالتزامات</th><th>الأهداف</th><th>المتبقي</th></tr></thead><tbody>';
+  for(var mi=0;mi<12;mi++){
+    var tC=0;
+    for(var ci=0;ci<D.commits.length;ci++){
+      var c=D.commits[ci];
+      if((c.startYear<TY||(c.startYear===TY&&c.startMonth<=mi))&&(c.endYear>TY||(c.endYear===TY&&c.endMonth>=mi)))tC+=c.amount;
+    }
+    var tG=0;
+    for(var gi=0;gi<D.goals.length;gi++){
+      var g=D.goals[gi],gsm=g.startMonth!=null?g.startMonth:CM,gsy=g.startYear||CY;
+      if((gsy<TY||(gsy===TY&&gsm<=mi))&&(g.endYear>TY||(g.endYear===TY&&g.endMonth>=mi))){
+        var rem=g.target-(g.saved||0);if(rem>0)tG+=Math.ceil(rem/mb(gsy,gsm,g.endYear,g.endMonth));
+      }
+    }
+    var net=i2-tC-tG,isCur=TY===CY&&mi===CM,isPast=TY<CY||(TY===CY&&mi<CM);
+    var bg=isCur?"#f0f9f5":isPast?"#faf9f7":"#fff";
+    h+='<tr style="background:'+bg+'"><td style="text-align:right;padding:7px 8px;color:'+(isCur?"#1D9E75":"#555")+';font-weight:'+(isCur?700:400)+'">'+MN[mi]+(isCur?" ←":"")+'</td>';
+    h+='<td style="color:#1D9E75;font-weight:600">'+(i2?fmt(i2):"—")+'</td>';
+    h+='<td style="color:#A32D2D">'+(tC?fmt(tC):"—")+'</td>';
+    h+='<td style="color:#BA7517">'+(tG?fmt(tG):"—")+'</td>';
+    h+='<td style="font-weight:700;color:'+(net>=0?"#185FA5":"#A32D2D")+'">'+(i2?fmt(net):"—")+'</td></tr>';
+  }
+  h+='</tbody></table></div>';
+  tw.innerHTML=h;
+}
+function sTY(y){TY=y;drawTl();}
+
+// ── PROFILE ──────────────────────────────────────────────────
+function upPT(){
+  var i2=(parseFloat($$("pI").value)||0)+(parseFloat($$("pO").value)||0);
+  var el=$$("pTot");
+  if(el){el.style.display=i2>0?"block":"none";el.innerHTML="إجمالي الدخل: "+fmt(i2)+" ر.س/شهر";}
+}
+function svPr(){
+  var iEl=$$("pI"),oEl=$$("pO"),nEl=$$("pN");if(!iEl)return;
+  D.profile={income:parseFloat(iEl.value)||0,otherIncome:parseFloat(oEl.value)||0,name:nEl.value.trim()};
+  sv();updH();
+  var b=$$("pSB");
+  if(b){b.innerHTML="✅ تم الحفظ";setTimeout(function(){b.innerHTML="حفظ الملف الشخصي";},2000);}
+  drawOv();
+}
+function updH(){
+  var p=D.profile||{},i2=(p.income||0)+(p.otherIncome||0);
+  var t=$$("hT"),hi=$$("hI");
+  if(t)t.innerHTML=p.name?"أهلاً، "+p.name+" 👋":"صندوقي المالي 💰";
+  if(hi)hi.innerHTML=i2>0?"الدخل: "+fmt(i2)+" ر.س/شهر":"";
+  // also fill profile inputs if they exist
+  var pi=$$("pI"),po=$$("pO"),pn=$$("pN");
+  if(pi)pi.value=p.income||"";
+  if(po)po.value=p.otherIncome||"";
+  if(pn)pn.value=p.name||"";
+}
+
+// ── BACKUP ───────────────────────────────────────────────────
+function openBK(){
+  var s=JSON.stringify(D);
+  $$("exT").value=s;
+  $$("imT").value="";$$("imE").innerHTML="";
+  // Build link with current data
+  try{
+    var b64=btoa(unescape(encodeURIComponent(s)));
+    var url=window.location.href.split("#")[0]+"#d="+b64;
+    $$("lnkT").value=url;
+  }catch(e){$$("lnkT").value="تعذّر إنشاء الرابط";}
+}
+function doCp(){
+  var t=$$("exT");t.select();t.setSelectionRange(0,99999);
+  try{document.execCommand("copy");}catch(e){}
+  var b=$$("cpB");b.innerHTML="✅ تم النسخ!";b.style.background="#1D9E75";
+  setTimeout(function(){b.innerHTML="📋 نسخ البيانات";b.style.background="#1a1a18";},2500);
+}
+function doCpLink(){
+  var t=$$("lnkT");t.select();t.setSelectionRange(0,99999);
+  try{document.execCommand("copy");}catch(e){}
+  // Also try clipboard API
+  try{navigator.clipboard.writeText(t.value);}catch(e){}
+  var b=$$("cpL");b.innerHTML="✅ تم نسخ الرابط!";b.style.background="#1D9E75";
+  setTimeout(function(){b.innerHTML="🔗 نسخ الرابط";b.style.background="#185FA5";},2500);
+}
+function doIm(){
+  var txt=$$("imT").value.trim(),err=$$("imE");
+  try{
+    var data=JSON.parse(txt);
+    if(!data.goals&&!data.commits&&!data.profile)throw new Error();
+    if(data.goals)D.goals=data.goals;
+    if(data.commits)D.commits=data.commits;
+    if(data.profile)D.profile=data.profile;
+    sv();
+    closeModal();updH();drawOv();drawGl();drawCm();drawTl();
+    alert("تم الاستيراد بنجاح");
+  }catch(e){err.innerHTML="النص غير صحيح";}
+}
+
+
+
+// ── MODALS ───────────────────────────────────────────────────
+var _openModal=null;
+function openModal(id){
+  if(_openModal){document.getElementById(_openModal).classList.remove("open");}
+  _openModal=id;
+  var m=document.getElementById(id);
+  if(m){m.classList.add("open");}
+  if(id==="bk")openBK();
+}
+function closeModal(){
+  if(_openModal){document.getElementById(_openModal).classList.remove("open");_openModal=null;}
+}
+// close on backdrop click
+document.addEventListener("click",function(e){
+  if(_openModal&&e.target===document.getElementById(_openModal))closeModal();
+});
+
+// ── TAB SWITCHING ────────────────────────────────────────────
+function switchTab(n){
+  for(var i=1;i<=5;i++){
+    var c=document.getElementById("c"+i),l=document.getElementById("lbl"+i);
+    if(c)c.className="tab-content"+(i===n?" active":"");
+    if(l)l.className=(i===n?"active":"");
+  }
+  if(n===4)drawTl();
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+ld();updH();drawOv();drawGl();drawCm();drawTl();
+
+// Backup modal: fill export text when opened
+
+</script>
+</body>
+</html>
